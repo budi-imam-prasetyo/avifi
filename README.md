@@ -67,6 +67,8 @@ kbuildsycoca6 --noincremental && pkill dolphin
 ./uninstall.sh
 ```
 
+**Paling sering terlewat: Dolphin punya whitelist `~/.config/kservicemenurc`.** Menu yang tidak tercantum di sana tidak dirender sama sekali, walaupun sudah benar masuk cache `ksycoca6` dan MIME-nya cocok. `install.sh` menambahkan entri `convert-to-avif=true` otomatis; kalau memasang manual, tambahkan sendiri di bawah `[Show]`.
+
 ## Pemakaian lewat terminal
 
 Script-nya juga bisa dipanggil langsung:

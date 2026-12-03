@@ -35,6 +35,22 @@ echo "==> Memasang context menu"
 install -Dm644 "$SRC_DIR/convert-to-avif.desktop" "$APP_DIR/convert-to-avif.desktop"
 echo "    $APP_DIR/convert-to-avif.desktop"
 
+echo "==> Mendaftarkan menu ke whitelist Dolphin (kservicemenurc)"
+# Dolphin hanya menampilkan servicemenu yang tercantum di ~/.config/kservicemenurc.
+# Tanpa entri ini menu terdaftar di sycoca tapi tidak pernah dirender.
+RC="${XDG_CONFIG_HOME:-$HOME/.config}/kservicemenurc"
+touch "$RC"
+if ! grep -qx 'convert-to-avif=true' "$RC"; then
+    if grep -q '^\[Show\]' "$RC"; then
+        printf 'convert-to-avif=true\n' >> "$RC"
+    else
+        printf '[Show]\nconvert-to-avif=true\n' >> "$RC"
+    fi
+    echo "    ditambahkan ke $RC"
+else
+    echo "    sudah terdaftar"
+fi
+
 echo "==> Menyegarkan cache menu KDE"
 if command -v kbuildsycoca6 >/dev/null 2>&1; then
     kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
