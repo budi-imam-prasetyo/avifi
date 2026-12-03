@@ -1,0 +1,27 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/png;image/jpeg;image/webp;image/gif;image/bmp;image/tiff;image/x-tga;image/x-xcf;image/heic;image/heif;image/jxl;image/svg+xml;image/x-icns;image/x-icon;image/vnd.microsoft.icon;image/x-portable-pixmap;image/x-portable-graymap;image/x-portable-bitmap;image/x-ppm;
+Actions=toAvifBest;toAvifHigh;toAvifMedium;toAvifLossless;
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+X-KDE-Priority=TopLevel
+X-KDE-Submenu=Convert ke AVIF
+
+[Desktop Action toAvifBest]
+Name=Kualitas Terbaik (q95)
+Icon=image-x-generic
+Exec=avif-convert 95 %F
+
+[Desktop Action toAvifHigh]
+Name=Kualitas Tinggi (q85)
+Icon=image-x-generic
+Exec=avif-convert 85 %F
+
+[Desktop Action toAvifMedium]
+Name=Kualitas Sedang (q70)
+Icon=image-x-generic
+Exec=avif-convert 70 %F
+
+[Desktop Action toAvifLossless]
+Name=Lossless
+Icon=image-x-generic
+Exec=avif-convert 100 %F

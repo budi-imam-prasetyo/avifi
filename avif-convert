@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# Convert image files to AVIF using avifenc (libavif CLI).
+# Usage: avif-convert <quality 0-100> <file>...
+# Quality 100 => lossless.
+
+set -uo pipefail
+
+QUALITY="${1:-80}"
+shift || true
+
+fail=0
+ok=0
+skipped=0
+failed_names=()
+
+notify() {
+    kdialog --title "Convert ke AVIF" --passivepopup "$1" 8 2>/dev/null || true
+}
+
+if [ "$#" -eq 0 ]; then
+    notify "Tidak ada file yang dipilih."
+    exit 1
+fi
+
+if ! command -v avifenc >/dev/null 2>&1; then
+    kdialog --title "Convert ke AVIF" --error "avifenc tidak ditemukan. Install: sudo pacman -S libavif"
+    exit 1
+fi
+
+# avifenc hanya bisa membaca file PNG, JPEG, dan Y4M.
+# Semua format lain (webp, gif, bmp, tiff, svg, xcf, ico, heic...) didekode
+# dulu lewat ImageMagick ke PNG.
+have_magick=0
+command -v magick >/dev/null 2>&1 && have_magick=1
+
+native_format() {
+    case "${1##*.}" in
+        png|PNG|jpg|JPG|jpeg|JPEG) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+# speed 10 jauh lebih cepat dengan ukuran output nyaris sama (uji: 0.79s -> 0.29s
+# untuk PNG 1600x1200, selisih ukuran <1%). Turunkan ke 8 hanya untuk lossless.
+SPEED=10
+[ "$QUALITY" -ge 100 ] && SPEED=8
+
+for src in "$@"; do
+    [ -f "$src" ] || continue
+
+    dir="$(dirname -- "$src")"
+    name="$(basename -- "$src")"
+    stem="${name%.*}"
+    ext="${name##*.}"
+
+    # Lewati file yang memang sudah .avif
+    if [ "${stem,,}" = "${name,,}" ] || [ "${ext,,}" = "avif" ]; then
+        skipped=$((skipped + 1))
+        continue
+    fi
+
+    dst="$dir/$stem.avif"
+    # Hindari menimpa: tambah -1, -2, ...
+    if [ -e "$dst" ]; then
+        n=1
+        while [ -e "$dir/$stem-$n.avif" ]; do n=$((n + 1)); done
+        dst="$dir/$stem-$n.avif"
+    fi
+
+    input="$src"
+    tmp_in=""
+    if ! native_format "$src"; then
+        if [ "$have_magick" -eq 1 ]; then
+            tmp_in="$(mktemp --suffix=.png)"
+            if ! magick "${src}[0]" -strip "PNG24:$tmp_in" 2>/dev/null; then
+                rm -f "$tmp_in"
+                failed_names+=("$name")
+                fail=$((fail + 1))
+                tmp_in=""
+                continue
+            fi
+            input="$tmp_in"
+        else
+            failed_names+=("$name")
+            fail=$((fail + 1))
+            continue
+        fi
+    fi
+
+    if [ "$QUALITY" -ge 100 ]; then
+        avifenc --lossless --jobs all --speed "$SPEED" "$input" "$dst" >/dev/null 2>&1
+    else
+        avifenc -q "$QUALITY" --jobs all --speed "$SPEED" --ignore-icc "$input" "$dst" >/dev/null 2>&1
+    fi
+
+    if [ -s "$dst" ]; then
+        ok=$((ok + 1))
+    else
+        rm -f "$dst"
+        failed_names+=("$name")
+        fail=$((fail + 1))
+    fi
+
+    [ -n "$tmp_in" ] && rm -f "$tmp_in"
+done
+
+msg=""
+[ "$ok" -gt 0 ] && msg="${ok} file berhasil dikonversi"
+[ "$fail" -gt 0 ] && msg="${msg:+$msg, }${fail} gagal"
+[ "$skipped" -gt 0 ] && msg="${msg:+$msg, }${skipped} dilewati (sudah AVIF)"
+
+if [ "$fail" -gt 0 ]; then
+    detail="$(printf '\n• %s' "${failed_names[@]}")"
+    kdialog --title "Convert ke AVIF" --error "${msg:-Gagal}${detail}"
+    [ "$ok" -eq 0 ] && exit 1
+else
+    notify "${msg:-Selesai}"
+fi
+exit 0
