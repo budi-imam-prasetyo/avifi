@@ -4,10 +4,12 @@
 set -euo pipefail
 
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
-APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+MENU_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kio/servicemenus"
 
 rm -f "$BIN_DIR/avif-convert"
-rm -f "$APP_DIR/convert-to-avif.desktop"
+rm -f "$MENU_DIR/convert-to-avif.desktop"
+# Bersihkan sisa pemasangan lama (lokasi salah di Plasma 5 / versi installer awal)
+rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/applications/convert-to-avif.desktop"
 
 # Hapus dari whitelist Dolphin
 RC="${XDG_CONFIG_HOME:-$HOME/.config}/kservicemenurc"
@@ -21,4 +23,4 @@ fi
 
 echo "Dihapus:"
 echo "  $BIN_DIR/avif-convert"
-echo "  $APP_DIR/convert-to-avif.desktop"
+echo "  $MENU_DIR/convert-to-avif.desktop"

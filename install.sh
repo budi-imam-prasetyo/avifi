@@ -5,7 +5,7 @@ set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BIN_DIR="${XDG_BIN_HOME:-$HOME/.local/bin}"
-APP_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+MENU_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kio/servicemenus"
 
 echo "==> Memeriksa dependensi"
 missing=0
@@ -32,8 +32,10 @@ install -Dm755 "$SRC_DIR/avif-convert" "$BIN_DIR/avif-convert"
 echo "    $BIN_DIR/avif-convert"
 
 echo "==> Memasang context menu"
-install -Dm644 "$SRC_DIR/convert-to-avif.desktop" "$APP_DIR/convert-to-avif.desktop"
-echo "    $APP_DIR/convert-to-avif.desktop"
+# Plasma 6 membaca service menu dari kio/servicemenus, bukan applications/.
+# File HARUS executable (bit +x), kalau tidak Dolphin mengabaikannya diam-diam.
+install -Dm755 "$SRC_DIR/convert-to-avif.desktop" "$MENU_DIR/convert-to-avif.desktop"
+echo "    $MENU_DIR/convert-to-avif.desktop"
 
 echo "==> Mendaftarkan menu ke whitelist Dolphin (kservicemenurc)"
 # Dolphin hanya menampilkan servicemenu yang tercantum di ~/.config/kservicemenurc.
