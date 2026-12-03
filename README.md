@@ -43,7 +43,7 @@ sudo dnf install libavif-tools ImageMagick
 ## Instalasi
 
 ```bash
-git clone https://github.com/<username>/avifi.git
+git clone https://github.com/budi-imam-prasetyo/avifi.git
 cd avifi
 ./install.sh
 ```
